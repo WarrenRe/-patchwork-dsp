@@ -284,21 +284,155 @@
     /* 640x360 Local Media Container Aligned on Right */
     .webview-container-col {
       width: 640px;
-      height: 360px;
       background: #050507;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-stage-wrap {
+      width: 640px;
+      height: 360px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      background: #000;
     }
-    .webview-container-col video {
+    .video-stage-wrap video {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
       background: #000;
       object-fit: contain;
+    }
+    #videoFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      pointer-events: none;
+      z-index: 4;
+      background: #000;
+    }
+    .video-deck-toolbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0c0c10;
+      border-top: 1px solid var(--border-strong);
+      font-size: 10px;
+    }
+    .video-deck-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .deck-mini-btn {
+      padding: 5px 9px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: #141418;
+      color: var(--paper);
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .deck-mini-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .deck-mini-btn.engaged {
+      background: var(--amber);
+      color: #0a0a0c;
+      border-color: var(--amber);
+      box-shadow: 2px 2px 0px var(--neon-orange);
+    }
+    .deck-mini-btn.recording {
+      background: var(--neon-orange);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 85, 0, 0.75);
+    }
+    /* Rack Mode Switcher Bar (Keep Video Monitor Right Above Active Controls) */
+    .rack-tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: #0b0b0e;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .rack-tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rack-tab-btn {
+      padding: 7px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      background: #141418;
+      color: var(--paper);
+      cursor: pointer;
+      box-shadow: 2px 2px 0px #ffffff;
+      transition: 0.1s ease;
+    }
+    .rack-tab-btn:hover {
+      border-color: var(--amber);
+      transform: translate(-1px, -1px);
+    }
+    .rack-tab-btn.active-tab {
+      background: var(--amber);
+      color: #0a0a0c;
+      border-color: var(--amber);
+      box-shadow: 2px 2px 0px var(--neon-orange);
+    }
+    .rack-section-banner {
+      padding: 9px 18px;
+      background: rgba(255, 176, 0, 0.1);
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .vfx-select {
+      width: 100%;
+      padding: 6px 8px;
+      background: #141418;
+      color: var(--paper);
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .vfx-select:focus {
+      outline: 1px solid var(--amber);
+      border-color: var(--amber);
+    }
+    .hidden-rack {
+      display: none !important;
     }
     .media-placeholder {
       position: absolute;
@@ -578,7 +712,8 @@
 
     @media (max-width: 1050px) {
       .rack-media-strip { grid-template-columns: 1fr; }
-      .webview-container-col { width: 100%; height: 280px; }
+      .webview-container-col { width: 100%; }
+      .video-stage-wrap { width: 100%; height: 280px; }
       .hero-title-box, .hero-lens-side, .card-a, .card-b { grid-column: 1 / -1; }
       .wave-btn-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -703,18 +838,371 @@
             </div>
           </div>
 
-          <!-- 640x360 Local Media Container Window Aligned on Right -->
+          <!-- 640x360 Local Media Container Window + GPU WebGL FX Overlay Aligned on Right -->
           <div class="webview-container-col" id="webviewContainer">
-            <div class="media-placeholder" id="mediaPlaceholder">
-              <span style="color: var(--amber); font-weight: 700; font-size: 12px;">[ LOCAL_DECK // 640x360 LOOP WINDOW ]</span>
-              <span>Click "UPLOAD LOCAL MEDIA FILE" on the left to load a video or audio track (auto-loops by default), or engage a Waveform Tone Generator button to audition effects.</span>
+            <div class="video-stage-wrap">
+              <div class="media-placeholder" id="mediaPlaceholder">
+                <span style="color: var(--amber); font-weight: 700; font-size: 12px;">[ LOCAL_DECK // 640x360 LOOP WINDOW ]</span>
+                <span>Click "UPLOAD LOCAL MEDIA FILE" on the left to load a video or audio track (auto-loops by default), or engage a Waveform Tone Generator button to audition effects.</span>
+              </div>
+              <video id="directMediaPlayer" controls loop playsinline crossorigin="anonymous" style="display: none;"></video>
+              <canvas id="videoFxCanvas" width="640" height="360"></canvas>
             </div>
-            <video id="directMediaPlayer" controls loop crossorigin="anonymous" style="display: none;"></video>
+            <div class="video-deck-toolbar">
+              <div class="video-deck-toolbar-group">
+                <button class="deck-mini-btn engaged" id="btnVfxMaster" title="Toggle GPU Video FX processing on/off">VIDEO_FX: ON</button>
+                <button class="deck-mini-btn engaged" id="btnVfxAudioSync" title="Drive glitch, RGB split, edges, and trails with audio & 4th-beat hits">AUDIO_SYNC: ON</button>
+                <button class="deck-mini-btn" id="btnVfxPlayToggle" title="Play or pause local video">PLAY / PAUSE</button>
+              </div>
+              <div class="video-deck-toolbar-group">
+                <button class="deck-mini-btn" id="btnVfxReset" title="Bypass all 10 Video FX modules">RESET_VFX</button>
+                <button class="deck-mini-btn" id="btnRecordClip" title="Record effected video + 12-stage DSP audio to a local WebM clip">&#9679; REC_CLIP</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rack View Switcher: Keep the 640x360 Monitor Right Above Either Rack -->
+        <div class="rack-tab-bar">
+          <div class="rack-tab-buttons">
+            <button class="rack-tab-btn active-tab" id="tabAudioRack" data-rack="audio">[ AUDIO_DSP // 12 MODULES ]</button>
+            <button class="rack-tab-btn" id="tabVideoRack" data-rack="video">[ VIDEO_FX // 10 GPU SHADERS ]</button>
+            <button class="rack-tab-btn" id="tabBothRacks" data-rack="both">[ SHOW_BOTH // 22 MODULES ]</button>
+          </div>
+          <span id="vfxActiveSummary" style="font-size: 10px; color: rgba(242,236,225,0.72);">GPU_VFX: IDLE (0 ACTIVE)</span>
+        </div>
+
+        <!-- 10-Module GPU Video FX Rack (All 10 Requested & Abstract Shaders) -->
+        <div id="videoFxRackWrap" class="hidden-rack">
+          <div class="rack-section-banner">
+            <span>[VIDEO_SHADER_BUS // 10-STAGE REALTIME WEBGL PROCESSOR — ZERO UPLOAD, 60 FPS GPU]</span>
+            <span>STACK ANY EFFECTS // HOVER MODULE TITLES FOR GUIDE</span>
+          </div>
+          <div class="rack-pedals-grid">
+            <!-- [V01] VAPORWAVE -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V01] VAPORWAVE // SYNTH_VHS</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Vaporwave // Synth VHS</strong>
+                      Grades shadows into deep synthwave violet/magenta and highlights into electric cyan with soft VHS tracking drift and halation bloom.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxVapor">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>VAPOR INTENSITY</span>
+                  <span id="valVfxVapor">75 %</span>
+                </div>
+                <input type="range" id="ctrlVfxVapor" min="0" max="1" step="0.02" value="0.75">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>VHS TRACKING WAVE</span>
+                  <span id="valVfxVaporWave">35 %</span>
+                </div>
+                <input type="range" id="ctrlVfxVaporWave" min="0" max="1" step="0.02" value="0.35">
+              </div>
+            </div>
+
+            <!-- [V02] GLITCH -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V02] GLITCH // DATAMOSH_TEAR</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Glitch // Datamosh Tear</strong>
+                      Slices video into erratic horizontal scan-blocks with digital color-channel tearing. With <em>AUDIO_SYNC</em> on, bass hits and every 4th beat trigger harder tear bursts.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxGlitch">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>TEAR AMOUNT</span>
+                  <span id="valVfxGlitch">55 %</span>
+                </div>
+                <input type="range" id="ctrlVfxGlitch" min="0" max="1" step="0.02" value="0.55">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>SLICE DENSITY</span>
+                  <span id="valVfxGlitchSlices">18 BANDS</span>
+                </div>
+                <input type="range" id="ctrlVfxGlitchSlices" min="4" max="48" step="1" value="18">
+              </div>
+            </div>
+
+            <!-- [V03] RGB CRT -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V03] RGB_CRT // PHOSPHOR_TUBE</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>RGB CRT // Phosphor Tube</strong>
+                      Simulates a curved vintage cathode-ray monitor with red/green/blue chromatic aberration split, phosphor aperture mask, and rolling horizontal scanlines.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxCrt">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>RGB CHROMA SPLIT</span>
+                  <span id="valVfxCrtRgb">50 %</span>
+                </div>
+                <input type="range" id="ctrlVfxCrtRgb" min="0" max="1" step="0.02" value="0.50">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>SCANLINES &amp; CURVE</span>
+                  <span id="valVfxCrtScan">65 %</span>
+                </div>
+                <input type="range" id="ctrlVfxCrtScan" min="0" max="1" step="0.02" value="0.65">
+              </div>
+            </div>
+
+            <!-- [V04] CRT ASCII -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V04] CRT_ASCII // GLYPH_MATRIX</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>CRT ASCII // Glyph Matrix</strong>
+                      Converts live video brightness into glowing monospace ASCII characters (<em>.:-=+*#%@</em>) on a CRT scanline grid in phosphor green, amber, neon orange, or full video color.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxAscii">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>GLYPH CELL SIZE</span>
+                  <span id="valVfxAsciiSize">10 PX</span>
+                </div>
+                <input type="range" id="ctrlVfxAsciiSize" min="6" max="20" step="1" value="10">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>PHOSPHOR PALETTE</span>
+                  <span id="valVfxAsciiMode">ORANGE</span>
+                </div>
+                <select id="ctrlVfxAsciiMode" class="vfx-select">
+                  <option value="0">NEON ORANGE (#FF5500)</option>
+                  <option value="1">PHOSPHOR GREEN (#33FF66)</option>
+                  <option value="2">AMBER TERMINAL (#FFB000)</option>
+                  <option value="3">FULL VIDEO COLOR</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- [V05] NEON EDGE / SOBEL WIREFRAME -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V05] NEON_EDGE // SOBEL_WIRE</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Neon Edge // Sobel Wireframe</strong>
+                      Extracts crisp motion contours using a GPU Sobel filter and illuminates them as glowing neon orange and electric cyan wireframe lines on obsidian black.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxEdge">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>EDGE SENSITIVITY</span>
+                  <span id="valVfxEdgeGain">65 %</span>
+                </div>
+                <input type="range" id="ctrlVfxEdgeGain" min="0.1" max="1.0" step="0.02" value="0.65">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>WIREFRAME MIX</span>
+                  <span id="valVfxEdgeMix">85 %</span>
+                </div>
+                <input type="range" id="ctrlVfxEdgeMix" min="0.1" max="1.0" step="0.02" value="0.85">
+              </div>
+            </div>
+
+            <!-- [V06] LIQUID FEEDBACK / VIDEO TRAILS -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V06] LIQUID_TRAILS // VIDEO_DELAY</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Liquid Trails // Video Delay</strong>
+                      Feeds previous GPU frames back into the current frame like analog video echo—creating hypnotic motion smears, zoom-tunnel trails, and psychedelic ghosting.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxTrails">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>TRAIL FEEDBACK</span>
+                  <span id="valVfxTrailsFb">78 %</span>
+                </div>
+                <input type="range" id="ctrlVfxTrailsFb" min="0.15" max="0.95" step="0.01" value="0.78">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>TUNNEL DRIFT</span>
+                  <span id="valVfxTrailsZoom">25 %</span>
+                </div>
+                <input type="range" id="ctrlVfxTrailsZoom" min="0" max="1" step="0.02" value="0.25">
+              </div>
+            </div>
+
+            <!-- [V07] KALEIDOSCOPE -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V07] KALEIDOSCOPE // MIRROR_FOLD</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Kaleidoscope // Mirror Fold</strong>
+                      Folds your video into symmetrical radial mandala mirrors (4 to 12 slices) that slowly rotate and pulse gently with your audio DSP bus.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxKaleido">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>MIRROR SEGMENTS</span>
+                  <span id="valVfxKaleidoSegs">6 FOLDS</span>
+                </div>
+                <input type="range" id="ctrlVfxKaleidoSegs" min="4" max="12" step="2" value="6">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>SPIN SPEED</span>
+                  <span id="valVfxKaleidoSpin">35 %</span>
+                </div>
+                <input type="range" id="ctrlVfxKaleidoSpin" min="0" max="1" step="0.02" value="0.35">
+              </div>
+            </div>
+
+            <!-- [V08] ACID POSTERIZE / SOLARIZE -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V08] ACID_POSTER // SOLARIZE</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Acid Poster // Solarize</strong>
+                      Quantizes video tones into bold graphic color bands and slowly cycles their hue spectrum for a surreal, trippy darkroom solarization look.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxAcid">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>COLOR BANDS</span>
+                  <span id="valVfxAcidLevels">5 BANDS</span>
+                </div>
+                <input type="range" id="ctrlVfxAcidLevels" min="2" max="12" step="1" value="5">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>HUE CYCLE SPEED</span>
+                  <span id="valVfxAcidSpeed">45 %</span>
+                </div>
+                <input type="range" id="ctrlVfxAcidSpeed" min="0" max="1" step="0.02" value="0.45">
+              </div>
+            </div>
+
+            <!-- [V09] THERMAL INFRARED -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V09] THERMAL_IR // PREDATOR_MAP</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Thermal IR // Predator Map</strong>
+                      Remaps luminance onto a false-color infrared heat camera spectrum from cold cobalt shadows through crimson mids to white-hot highlights.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxThermal">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>THERMAL MIX</span>
+                  <span id="valVfxThermalMix">90 %</span>
+                </div>
+                <input type="range" id="ctrlVfxThermalMix" min="0.1" max="1" step="0.02" value="0.90">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>HEAT CONTRAST</span>
+                  <span id="valVfxThermalContrast">60 %</span>
+                </div>
+                <input type="range" id="ctrlVfxThermalContrast" min="0.2" max="1" step="0.02" value="0.60">
+              </div>
+            </div>
+
+            <!-- [V10] RISOGRAPH / HALFTONE ZINE -->
+            <div class="pedal-unit">
+              <div class="pedal-head">
+                <div class="pedal-title-wrap">
+                  <h3>[V10] RISO_HALFTONE // ZINE_DOTS</h3>
+                  <div class="favicon-talk-bubble">
+                    <img src="favicon.png" alt="Guide" class="bubble-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 fill=%22%23ffb000%22/%3E%3C/svg%3E'" />
+                    <div class="bubble-copy">
+                      <strong>Riso Halftone // Zine Dots</strong>
+                      Prints your live video through angled risograph halftone dot screens on warm cream newsprint and neon ink for a tactile pop-art zine print feel.
+                    </div>
+                  </div>
+                </div>
+                <button class="stomp-switch bypassed" id="bypVfxRiso">BYPASSED</button>
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>DOT SCREEN SIZE</span>
+                  <span id="valVfxRisoSize">7 PX</span>
+                </div>
+                <input type="range" id="ctrlVfxRisoSize" min="3" max="16" step="1" value="7">
+              </div>
+              <div class="param-group">
+                <div class="param-label">
+                  <span>INK PRINT MIX</span>
+                  <span id="valVfxRisoMix">85 %</span>
+                </div>
+                <input type="range" id="ctrlVfxRisoMix" min="0.1" max="1" step="0.02" value="0.85">
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- 12 Pedal Modules Grid (Only Flanger, Delay, and Reverb Active by Default) -->
-        <div class="rack-pedals-grid">
+        <div id="audioDspRackWrap">
+          <div class="rack-section-banner">
+            <span>[AUDIO_DSP_BUS // 12-STAGE SERIAL WEB AUDIO ENGINE]</span>
+            <span>DEFAULT ACTIVE: FLANGER · DELAY · REVERB</span>
+          </div>
+          <div class="rack-pedals-grid">
           <!-- [01] DISTORTION -->
           <div class="pedal-unit">
             <div class="pedal-head">
@@ -1087,6 +1575,7 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
@@ -1396,13 +1885,15 @@
       delayDry.connect(delayOut);
       delayWet.connect(delayOut);
 
-      // Delay -> Reverb -> Analyser -> Output
+      // Delay -> Reverb -> Analyser -> Output + Recording Bus
+      const recordDest = audioCtx.createMediaStreamDestination();
       delayOut.connect(reverbDry);
       delayOut.connect(convolver);
       convolver.connect(reverbWet);
       reverbDry.connect(analyser);
       reverbWet.connect(analyser);
       analyser.connect(audioCtx.destination);
+      analyser.connect(recordDest);
 
       nodes = {
         inputBus, distortion, bitcrush, compressor,
@@ -1414,7 +1905,7 @@
         chorusWet, chorusLfo, chorusLfoGain,
         tremoloNode, tremoloLfo, tremoloLfoGain,
         delayNode, delayFb, delayWet,
-        reverbWet, analyser
+        reverbWet, analyser, recordDest
       };
       syncPedalParams();
     }
@@ -1506,6 +1997,7 @@
       isDirectMediaActive = true;
       videoEl.play();
       document.getElementById('audioStatusText').textContent = `STATUS: LOCAL FILE [${file.name.toUpperCase()}] LOOPING -> 12-STAGE DSP`;
+      if (typeof syncVfxDisplayState === 'function') syncVfxDisplayState();
     });
 
     // 4 Waveform Tone Generators (Sine, Square, Sawtooth, Triangle)
@@ -1636,6 +2128,7 @@
 
     // Beat Detection & 4th-Hit Background Flash State
     let rollingEnergy = 0;
+    let latestAudioNorm = 0;
     let lastBeatTime = 0;
     let beatHitCount = 0;
     let bgFlashIntensity = 0; // 0 = normal black (#0a0a0c), 1 = neon orange (#ff5500)
@@ -1663,6 +2156,7 @@
           if (amp > peak) peak = amp;
         }
         const avgAmp = sum / freqData.length;
+        latestAudioNorm = Math.min(1, avgAmp / 42);
         const db = (20 * Math.log10(avgAmp / 128 + 0.0001)).toFixed(1);
         document.getElementById('rmsMeter').textContent = `LVL: ${db} dB`;
 
@@ -1729,6 +2223,757 @@
       requestAnimationFrame(renderDitherMatrix);
     }
     renderDitherMatrix();
+
+    // =========================================================================
+    // GPU WEBGL 10-SHADER VIDEO FX ENGINE + AUDIO-REACTIVE SYNC + CLIP RECORDER
+    // =========================================================================
+    const vfxCanvas = document.getElementById('videoFxCanvas');
+    const vfxState = {
+      masterOn: true,
+      audioSync: true,
+      isRecording: false,
+      vaporBypass: true, vaporAmt: 0.75, vaporWave: 0.35,
+      glitchBypass: true, glitchAmt: 0.55, glitchSlices: 18,
+      crtBypass: true, crtRgb: 0.50, crtScan: 0.65,
+      asciiBypass: true, asciiSize: 10, asciiMode: 0,
+      edgeBypass: true, edgeGain: 0.65, edgeMix: 0.85,
+      trailsBypass: true, trailsFb: 0.78, trailsZoom: 0.25,
+      kaleidoBypass: true, kaleidoSegs: 6, kaleidoSpin: 0.35,
+      acidBypass: true, acidLevels: 5, acidSpeed: 0.45,
+      thermalBypass: true, thermalMix: 0.90, thermalContrast: 0.60,
+      risoBypass: true, risoSize: 7, risoMix: 0.85
+    };
+
+    // Rack Tab Switcher (Audio DSP / Video FX / Both)
+    const audioRackWrap = document.getElementById('audioDspRackWrap');
+    const videoRackWrap = document.getElementById('videoFxRackWrap');
+    const rackTabs = document.querySelectorAll('.rack-tab-btn');
+    rackTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-rack');
+        rackTabs.forEach((b) => b.classList.toggle('active-tab', b === btn));
+        audioRackWrap.classList.toggle('hidden-rack', mode === 'video');
+        videoRackWrap.classList.toggle('hidden-rack', mode === 'audio');
+      });
+    });
+
+    // WebGL1 Video FX Engine (Zero external deps, < 0.5ms/frame GPU)
+    const VFX_VERT = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const VFX_BLIT_FRAG = `
+      precision mediump float;
+      uniform sampler2D uTex;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = texture2D(uTex, vUv);
+      }
+    `;
+
+    const VFX_MAIN_FRAG = `
+      precision mediump float;
+      uniform sampler2D uVideo;
+      uniform sampler2D uPrev;
+      uniform sampler2D uAscii;
+      uniform vec2 uRes;
+      uniform float uTime;
+      uniform float uVideoAspect;
+      uniform float uAudio;
+      uniform float uBeat;
+
+      // Effect toggles & parameters
+      uniform float uVaporOn;   uniform float uVaporAmt;   uniform float uVaporWave;
+      uniform float uGlitchOn;  uniform float uGlitchAmt;  uniform float uGlitchSlices;
+      uniform float uCrtOn;     uniform float uCrtRgb;     uniform float uCrtScan;
+      uniform float uAsciiOn;   uniform float uAsciiSize;  uniform float uAsciiMode;
+      uniform float uEdgeOn;    uniform float uEdgeGain;   uniform float uEdgeMix;
+      uniform float uTrailsOn;  uniform float uTrailsFb;   uniform float uTrailsZoom;
+      uniform float uKaleidoOn; uniform float uKaleidoSegs; uniform float uKaleidoSpin;
+      uniform float uAcidOn;    uniform float uAcidLevels; uniform float uAcidSpeed;
+      uniform float uThermalOn; uniform float uThermalMix; uniform float uThermalContrast;
+      uniform float uRisoOn;    uniform float uRisoSize;   uniform float uRisoMix;
+
+      varying vec2 vUv;
+
+      float hash11(float p) {
+        return fract(sin(p * 127.1 + 311.7) * 43758.5453123);
+      }
+
+      float luma(vec3 c) {
+        return dot(c, vec3(0.299, 0.587, 0.114));
+      }
+
+      vec3 hsv2rgb(vec3 c) {
+        vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+        vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+        return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+      }
+
+      // Preserve video aspect ratio (object-fit: contain) cleanly inside 640x360 canvas
+      vec4 sampleContain(vec2 uv) {
+        float canvasAspect = uRes.x / max(uRes.y, 1.0);
+        vec2 cUv = uv;
+        if (uVideoAspect > canvasAspect) {
+          float scaleY = canvasAspect / max(uVideoAspect, 0.001);
+          cUv.y = (uv.y - 0.5) / scaleY + 0.5;
+        } else {
+          float scaleX = max(uVideoAspect, 0.001) / canvasAspect;
+          cUv.x = (uv.x - 0.5) / scaleX + 0.5;
+        }
+        if (cUv.x < 0.0 || cUv.x > 1.0 || cUv.y < 0.0 || cUv.y > 1.0) {
+          return vec4(0.0, 0.0, 0.0, 1.0);
+        }
+        // Flip Y for HTML5 video texture upload
+        return texture2D(uVideo, vec2(cUv.x, 1.0 - cUv.y));
+      }
+
+      vec3 thermalPalette(float t) {
+        vec3 c0 = vec3(0.05, 0.02, 0.24);
+        vec3 c1 = vec3(0.48, 0.04, 0.62);
+        vec3 c2 = vec3(0.95, 0.14, 0.18);
+        vec3 c3 = vec3(1.00, 0.72, 0.05);
+        vec3 c4 = vec3(1.00, 0.99, 0.90);
+        if (t < 0.25) return mix(c0, c1, t * 4.0);
+        if (t < 0.50) return mix(c1, c2, (t - 0.25) * 4.0);
+        if (t < 0.75) return mix(c2, c3, (t - 0.50) * 4.0);
+        return mix(c3, c4, (t - 0.75) * 4.0);
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float beatKick = uBeat * 0.65 + uAudio * 0.35;
+
+        // [V03] CRT Curved Barrel Warp (applied first so all subsequent effects bend with tube)
+        float crtMask = 1.0;
+        if (uCrtOn > 0.5) {
+          vec2 cc = uv * 2.0 - 1.0;
+          float k = 0.16 * uCrtScan;
+          cc *= 1.0 + k * dot(cc, cc);
+          uv = cc * 0.5 + 0.5;
+          if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+            gl_FragColor = vec4(0.02, 0.02, 0.03, 1.0);
+            return;
+          }
+          vec2 edge = smoothstep(0.0, 0.06, uv) * smoothstep(0.0, 0.06, 1.0 - uv);
+          crtMask = edge.x * edge.y;
+        }
+
+        // [V07] KALEIDOSCOPE // Radial Mirror Fold
+        if (uKaleidoOn > 0.5) {
+          vec2 p = uv - 0.5;
+          float r = length(p);
+          float angle = atan(p.y, p.x) + uTime * (0.35 * uKaleidoSpin) + uAudio * 0.28;
+          float seg = 6.2831853 / max(uKaleidoSegs, 2.0);
+          angle = mod(angle, seg);
+          angle = abs(angle - seg * 0.5);
+          uv = vec2(cos(angle), sin(angle)) * r + 0.5;
+          uv = clamp(uv, 0.001, 0.999);
+        }
+
+        // [V01] VAPORWAVE VHS Tracking Sine Drift
+        if (uVaporOn > 0.5 && uVaporWave > 0.01) {
+          float tracking = sin(uv.y * 26.0 - uTime * 4.2) * 0.0045 * uVaporWave * (1.0 + beatKick);
+          float bar = smoothstep(0.96, 1.0, sin(uv.y * 5.0 - uTime * 1.4));
+          uv.x = fract(uv.x + tracking + bar * 0.014 * uVaporWave);
+        }
+
+        // [V02] GLITCH // Horizontal Block-Slice Tear + Beat Stutter
+        float glitchChroma = 0.0;
+        if (uGlitchOn > 0.5) {
+          float tStep = floor(uTime * (8.0 + uGlitchAmt * 14.0));
+          float band = floor(uv.y * uGlitchSlices);
+          float rnd = hash11(band + tStep * 13.7);
+          float activeSlice = step(1.0 - (0.14 + uGlitchAmt * 0.34 + beatKick * 0.28), rnd);
+          float shift = (hash11(band * 3.1 + tStep) - 0.5) * 0.16 * uGlitchAmt * (1.0 + beatKick * 1.3);
+          uv.x = fract(uv.x + activeSlice * shift);
+          glitchChroma = activeSlice * 0.018 * uGlitchAmt * (1.0 + beatKick);
+        }
+
+        // Sample Base Color (with RGB Chromatic Split when RGB_CRT or GLITCH active)
+        float rgbOffset = glitchChroma;
+        if (uCrtOn > 0.5) {
+          rgbOffset += (0.003 + uCrtRgb * 0.014) * (1.0 + beatKick * 0.85);
+        }
+
+        vec3 col;
+        if (rgbOffset > 0.0005) {
+          float r = sampleContain(uv + vec2(rgbOffset, 0.0)).r;
+          float g = sampleContain(uv).g;
+          float b = sampleContain(uv - vec2(rgbOffset, 0.0)).b;
+          col = vec3(r, g, b);
+        } else {
+          col = sampleContain(uv).rgb;
+        }
+
+        // [V01] VAPORWAVE Duotone Color Grade + Glow Vignette
+        if (uVaporOn > 0.5) {
+          float lum = luma(col);
+          vec3 shadowTone = vec3(0.24, 0.04, 0.42);
+          vec3 midTone = vec3(0.96, 0.18, 0.68);
+          vec3 highTone = vec3(0.10, 0.94, 0.98);
+          vec3 vw = lum < 0.5
+            ? mix(shadowTone, midTone, lum * 2.0)
+            : mix(midTone, highTone, (lum - 0.5) * 2.0);
+          float vig = 1.0 - 0.32 * length(vUv - 0.5);
+          col = mix(col, vw * vig + col * 0.16, uVaporAmt);
+        }
+
+        // [V05] NEON_EDGE // 3x3 Sobel Wireframe Contours
+        if (uEdgeOn > 0.5) {
+          vec2 px = 1.6 / uRes;
+          float tl = luma(sampleContain(uv + vec2(-px.x,  px.y)).rgb);
+          float t  = luma(sampleContain(uv + vec2( 0.0,   px.y)).rgb);
+          float tr = luma(sampleContain(uv + vec2( px.x,  px.y)).rgb);
+          float l  = luma(sampleContain(uv + vec2(-px.x,  0.0 )).rgb);
+          float r  = luma(sampleContain(uv + vec2( px.x,  0.0 )).rgb);
+          float bl = luma(sampleContain(uv + vec2(-px.x, -px.y)).rgb);
+          float b  = luma(sampleContain(uv + vec2( 0.0,  -px.y)).rgb);
+          float br = luma(sampleContain(uv + vec2( px.x, -px.y)).rgb);
+          float gx = -tl - 2.0 * l - bl + tr + 2.0 * r + br;
+          float gy = -tl - 2.0 * t - tr + bl + 2.0 * b + br;
+          float mag = clamp(length(vec2(gx, gy)) * (1.2 + uEdgeGain * 3.8 + beatKick * 1.1), 0.0, 1.0);
+          vec3 edgeTint = mix(vec3(0.05, 0.92, 0.98), vec3(1.0, 0.33, 0.0), smoothstep(0.25, 0.85, mag));
+          vec3 wireCol = vec3(0.03, 0.03, 0.04) + edgeTint * pow(mag, 0.85) * 1.35;
+          col = mix(col, wireCol, uEdgeMix);
+        }
+
+        // [V08] ACID_POSTER // Quantized Solarize & Hue Cycle
+        if (uAcidOn > 0.5) {
+          float lv = max(uAcidLevels, 2.0);
+          vec3 q = floor(col * lv + 0.5) / lv;
+          float lum = luma(q);
+          float hue = fract(lum * 1.45 + uTime * (0.18 * uAcidSpeed) + uAudio * 0.25);
+          vec3 acidCol = hsv2rgb(vec3(hue, 0.92, clamp(0.25 + lum * 0.95, 0.0, 1.0)));
+          col = mix(q, acidCol, 0.78);
+        }
+
+        // [V09] THERMAL_IR // False-Color Infrared Heat Map
+        if (uThermalOn > 0.5) {
+          float lum = clamp((luma(col) - 0.5) * (0.8 + uThermalContrast * 1.5) + 0.5, 0.0, 1.0);
+          col = mix(col, thermalPalette(lum), uThermalMix);
+        }
+
+        // [V10] RISO_HALFTONE // Rotated Pop-Art Dot Screen
+        if (uRisoOn > 0.5) {
+          float ang = 0.52;
+          mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+          vec2 p = rot * (vUv * uRes) / max(uRisoSize, 2.0);
+          vec2 cell = fract(p) - 0.5;
+          float d = length(cell);
+          float lum = luma(col);
+          float inkDot = smoothstep(0.48 * (1.0 - lum) + 0.06, 0.48 * (1.0 - lum) - 0.04, d);
+          vec3 paper = vec3(0.95, 0.92, 0.86);
+          vec3 ink = mix(vec3(0.08, 0.06, 0.14), vec3(1.0, 0.33, 0.0), smoothstep(0.15, 0.75, col.r - col.b + 0.35));
+          vec3 risoCol = mix(paper, ink, inkDot);
+          col = mix(col, risoCol, uRisoMix);
+        }
+
+        // [V04] CRT_ASCII // GPU Luminance-to-Glyph Matrix + Scanlines
+        if (uAsciiOn > 0.5) {
+          float cs = max(uAsciiSize, 5.0);
+          vec2 gridCount = uRes / cs;
+          vec2 cellId = floor(uv * gridCount);
+          vec2 cellCenterUv = (cellId + 0.5) / gridCount;
+          vec2 localUv = fract(uv * gridCount);
+
+          vec3 cellSample = sampleContain(cellCenterUv).rgb;
+          // Preserve stylized tint if other color effects are stacked, else sample video luma
+          float lum = clamp(mix(luma(cellSample), luma(col), 0.55), 0.0, 0.999);
+          float glyphIdx = floor(lum * 10.0);
+          vec2 atlasUv = vec2((glyphIdx + localUv.x) / 10.0, 1.0 - localUv.y);
+          float glyphAlpha = texture2D(uAscii, atlasUv).r;
+
+          vec3 phosphor = vec3(1.0, 0.33, 0.0); // 0: PATCHWORK Neon Orange
+          if (uAsciiMode > 0.5 && uAsciiMode < 1.5) phosphor = vec3(0.20, 1.0, 0.42); // 1: Matrix Green
+          else if (uAsciiMode >= 1.5 && uAsciiMode < 2.5) phosphor = vec3(1.0, 0.69, 0.0); // 2: Amber
+          else if (uAsciiMode >= 2.5) phosphor = max(col, vec3(0.18)); // 3: Full Video Color
+
+          float asciiScan = 0.82 + 0.18 * sin(vUv.y * uRes.y * 1.5);
+          col = (phosphor * (0.28 + lum * 0.95) * glyphAlpha + phosphor * 0.05 * lum) * asciiScan;
+        }
+
+        // [V03] CRT Phosphor Mask & Rolling Scanlines Finish
+        if (uCrtOn > 0.5) {
+          float scan = 1.0 - (0.38 * uCrtScan) * (0.5 + 0.5 * sin(vUv.y * uRes.y * 1.65 + uTime * 3.0));
+          float tri = mod(floor(gl_FragCoord.x), 3.0);
+          vec3 grille = tri < 0.5 ? vec3(1.08, 0.90, 0.90) : (tri < 1.5 ? vec3(0.90, 1.08, 0.90) : vec3(0.90, 0.90, 1.08));
+          col *= mix(vec3(1.0), grille, 0.55 * uCrtScan) * scan * crtMask;
+        }
+
+        // [V06] LIQUID_TRAILS // Temporal Ping-Pong Feedback Blend
+        if (uTrailsOn > 0.5) {
+          float zoom = 1.0 - (0.008 + uTrailsZoom * 0.032 + beatKick * 0.012);
+          vec2 prevUv = (vUv - 0.5) * zoom + 0.5;
+          vec3 prevCol = texture2D(uPrev, clamp(prevUv, 0.0, 1.0)).rgb;
+          float fb = clamp(uTrailsFb + beatKick * 0.05, 0.0, 0.96);
+          col = max(col, prevCol * fb) * 0.45 + mix(col, prevCol, fb) * 0.55;
+        }
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    // Build 10-glyph monospace ASCII texture atlas once ( .:-=+*#%@)
+    function createAsciiAtlasCanvas() {
+      const chars = ' .:-=+*#%@';
+      const c = document.createElement('canvas');
+      c.width = chars.length * 16;
+      c.height = 16;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], i * 16 + 8, 9);
+      }
+      return c;
+    }
+
+    let gl = null;
+    let mainProg = null;
+    let blitProg = null;
+    let quadBuf = null;
+    let videoTex = null;
+    let asciiTex = null;
+    let pingFbos = [];
+    let pingTexs = [];
+    let pingIdx = 0;
+    let vfxUniforms = {};
+    let vfxRafId = 0;
+    let vfxRunning = false;
+
+    function compileShader(ctx, type, src) {
+      const sh = ctx.createShader(type);
+      ctx.shaderSource(sh, src);
+      ctx.compileShader(sh);
+      if (!ctx.getShaderParameter(sh, ctx.COMPILE_STATUS)) {
+        console.error('VFX Shader compile error:', ctx.getShaderInfoLog(sh));
+        ctx.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+
+    function createProgram(ctx, vSrc, fSrc) {
+      const vs = compileShader(ctx, ctx.VERTEX_SHADER, vSrc);
+      const fs = compileShader(ctx, ctx.FRAGMENT_SHADER, fSrc);
+      if (!vs || !fs) return null;
+      const p = ctx.createProgram();
+      ctx.attachShader(p, vs);
+      ctx.attachShader(p, fs);
+      ctx.linkProgram(p);
+      if (!ctx.getProgramParameter(p, ctx.LINK_STATUS)) {
+        console.error('VFX Program link error:', ctx.getProgramInfoLog(p));
+        return null;
+      }
+      return p;
+    }
+
+    function createEmptyTex(ctx, w, h) {
+      const t = ctx.createTexture();
+      ctx.bindTexture(ctx.TEXTURE_2D, t);
+      ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_S, ctx.CLAMP_TO_EDGE);
+      ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_T, ctx.CLAMP_TO_EDGE);
+      ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MIN_FILTER, ctx.LINEAR);
+      ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MAG_FILTER, ctx.LINEAR);
+      ctx.texImage2D(ctx.TEXTURE_2D, 0, ctx.RGBA, w, h, 0, ctx.RGBA, ctx.UNSIGNED_BYTE, null);
+      return t;
+    }
+
+    function initVideoFxWebGL() {
+      if (gl) return true;
+      gl = vfxCanvas.getContext('webgl', { preserveDrawingBuffer: false, antialias: false, alpha: false });
+      if (!gl) {
+        document.getElementById('vfxActiveSummary').textContent = 'GPU_VFX: WEBGL UNAVAILABLE';
+        return false;
+      }
+
+      mainProg = createProgram(gl, VFX_VERT, VFX_MAIN_FRAG);
+      blitProg = createProgram(gl, VFX_VERT, VFX_BLIT_FRAG);
+      if (!mainProg || !blitProg) return false;
+
+      quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      videoTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, videoTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      asciiTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, asciiTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, createAsciiAtlasCanvas());
+
+      for (let i = 0; i < 2; i++) {
+        const tex = createEmptyTex(gl, vfxCanvas.width, vfxCanvas.height);
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        pingTexs.push(tex);
+        pingFbos.push(fbo);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+      const uNames = [
+        'uVideo', 'uPrev', 'uAscii', 'uRes', 'uTime', 'uVideoAspect', 'uAudio', 'uBeat',
+        'uVaporOn', 'uVaporAmt', 'uVaporWave',
+        'uGlitchOn', 'uGlitchAmt', 'uGlitchSlices',
+        'uCrtOn', 'uCrtRgb', 'uCrtScan',
+        'uAsciiOn', 'uAsciiSize', 'uAsciiMode',
+        'uEdgeOn', 'uEdgeGain', 'uEdgeMix',
+        'uTrailsOn', 'uTrailsFb', 'uTrailsZoom',
+        'uKaleidoOn', 'uKaleidoSegs', 'uKaleidoSpin',
+        'uAcidOn', 'uAcidLevels', 'uAcidSpeed',
+        'uThermalOn', 'uThermalMix', 'uThermalContrast',
+        'uRisoOn', 'uRisoSize', 'uRisoMix'
+      ];
+      uNames.forEach((n) => { vfxUniforms[n] = gl.getUniformLocation(mainProg, n); });
+      return true;
+    }
+
+    function countActiveVfx() {
+      const keys = [
+        'vaporBypass', 'glitchBypass', 'crtBypass', 'asciiBypass', 'edgeBypass',
+        'trailsBypass', 'kaleidoBypass', 'acidBypass', 'thermalBypass', 'risoBypass'
+      ];
+      return keys.reduce((acc, k) => acc + (vfxState[k] ? 0 : 1), 0);
+    }
+
+    function shouldRenderVfxCanvas() {
+      const hasVideo = videoEl.readyState >= 2 && videoEl.videoWidth > 0;
+      if (!hasVideo) return false;
+      if (vfxState.isRecording) return true;
+      return vfxState.masterOn && countActiveVfx() > 0;
+    }
+
+    function renderSingleVfxFrame(nowMs) {
+      if (!gl || !mainProg || videoEl.readyState < 2 || videoEl.videoWidth <= 0) return;
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, videoTex);
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+      } catch (e) { return; }
+
+      const readIdx = pingIdx;
+      const writeIdx = 1 - pingIdx;
+      const useFbo = !vfxState.trailsBypass && vfxState.masterOn;
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, useFbo ? pingFbos[writeIdx] : null);
+      gl.viewport(0, 0, vfxCanvas.width, vfxCanvas.height);
+
+      gl.useProgram(mainProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      const aPos = gl.getAttribLocation(mainProg, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, pingTexs[readIdx]);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, asciiTex);
+
+      const m = vfxState.masterOn ? 1.0 : 0.0;
+      const audioVal = vfxState.audioSync ? latestAudioNorm : 0.0;
+      const beatVal = vfxState.audioSync ? bgFlashIntensity : 0.0;
+
+      gl.uniform1i(vfxUniforms.uVideo, 0);
+      gl.uniform1i(vfxUniforms.uPrev, 1);
+      gl.uniform1i(vfxUniforms.uAscii, 2);
+      gl.uniform2f(vfxUniforms.uRes, vfxCanvas.width, vfxCanvas.height);
+      gl.uniform1f(vfxUniforms.uTime, nowMs * 0.001);
+      gl.uniform1f(vfxUniforms.uVideoAspect, videoEl.videoWidth / Math.max(1, videoEl.videoHeight));
+      gl.uniform1f(vfxUniforms.uAudio, audioVal);
+      gl.uniform1f(vfxUniforms.uBeat, beatVal);
+
+      gl.uniform1f(vfxUniforms.uVaporOn, m * (vfxState.vaporBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uVaporAmt, vfxState.vaporAmt);
+      gl.uniform1f(vfxUniforms.uVaporWave, vfxState.vaporWave);
+
+      gl.uniform1f(vfxUniforms.uGlitchOn, m * (vfxState.glitchBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uGlitchAmt, vfxState.glitchAmt);
+      gl.uniform1f(vfxUniforms.uGlitchSlices, vfxState.glitchSlices);
+
+      gl.uniform1f(vfxUniforms.uCrtOn, m * (vfxState.crtBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uCrtRgb, vfxState.crtRgb);
+      gl.uniform1f(vfxUniforms.uCrtScan, vfxState.crtScan);
+
+      gl.uniform1f(vfxUniforms.uAsciiOn, m * (vfxState.asciiBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uAsciiSize, vfxState.asciiSize);
+      gl.uniform1f(vfxUniforms.uAsciiMode, vfxState.asciiMode);
+
+      gl.uniform1f(vfxUniforms.uEdgeOn, m * (vfxState.edgeBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uEdgeGain, vfxState.edgeGain);
+      gl.uniform1f(vfxUniforms.uEdgeMix, vfxState.edgeMix);
+
+      gl.uniform1f(vfxUniforms.uTrailsOn, m * (vfxState.trailsBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uTrailsFb, vfxState.trailsFb);
+      gl.uniform1f(vfxUniforms.uTrailsZoom, vfxState.trailsZoom);
+
+      gl.uniform1f(vfxUniforms.uKaleidoOn, m * (vfxState.kaleidoBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uKaleidoSegs, vfxState.kaleidoSegs);
+      gl.uniform1f(vfxUniforms.uKaleidoSpin, vfxState.kaleidoSpin);
+
+      gl.uniform1f(vfxUniforms.uAcidOn, m * (vfxState.acidBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uAcidLevels, vfxState.acidLevels);
+      gl.uniform1f(vfxUniforms.uAcidSpeed, vfxState.acidSpeed);
+
+      gl.uniform1f(vfxUniforms.uThermalOn, m * (vfxState.thermalBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uThermalMix, vfxState.thermalMix);
+      gl.uniform1f(vfxUniforms.uThermalContrast, vfxState.thermalContrast);
+
+      gl.uniform1f(vfxUniforms.uRisoOn, m * (vfxState.risoBypass ? 0 : 1));
+      gl.uniform1f(vfxUniforms.uRisoSize, vfxState.risoSize);
+      gl.uniform1f(vfxUniforms.uRisoMix, vfxState.risoMix);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (useFbo) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, vfxCanvas.width, vfxCanvas.height);
+        gl.useProgram(blitProg);
+        const bPos = gl.getAttribLocation(blitProg, 'aPos');
+        gl.enableVertexAttribArray(bPos);
+        gl.vertexAttribPointer(bPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, pingTexs[writeIdx]);
+        gl.uniform1i(gl.getUniformLocation(blitProg, 'uTex'), 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        pingIdx = writeIdx;
+      }
+    }
+
+    function vfxLoop(nowMs) {
+      if (!vfxRunning) return;
+      if (!shouldRenderVfxCanvas()) {
+        vfxRunning = false;
+        vfxCanvas.style.display = 'none';
+        return;
+      }
+      renderSingleVfxFrame(nowMs);
+      vfxRafId = requestAnimationFrame(vfxLoop);
+    }
+
+    function syncVfxDisplayState() {
+      const activeCount = countActiveVfx();
+      const summary = document.getElementById('vfxActiveSummary');
+      if (summary) {
+        if (!vfxState.masterOn) summary.textContent = `GPU_VFX: MASTER BYPASSED (${activeCount} ARMED)`;
+        else if (activeCount === 0) summary.textContent = 'GPU_VFX: IDLE (0 ACTIVE)';
+        else summary.textContent = `GPU_VFX: ${activeCount} ACTIVE // ${vfxState.audioSync ? 'AUDIO_SYNC' : 'FREE_RUN'}`;
+      }
+
+      if (shouldRenderVfxCanvas()) {
+        if (!initVideoFxWebGL()) return;
+        vfxCanvas.style.display = 'block';
+        if (!vfxRunning) {
+          vfxRunning = true;
+          vfxRafId = requestAnimationFrame(vfxLoop);
+        } else {
+          renderSingleVfxFrame(performance.now());
+        }
+      } else {
+        vfxRunning = false;
+        cancelAnimationFrame(vfxRafId);
+        vfxCanvas.style.display = 'none';
+      }
+    }
+
+    videoEl.addEventListener('loadeddata', syncVfxDisplayState);
+    videoEl.addEventListener('play', syncVfxDisplayState);
+
+    // Bind Video FX Sliders & Stomp Switches
+    function bindVfxSlider(id, valId, key, fmt) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        vfxState[key] = v;
+        document.getElementById(valId).textContent = fmt(v);
+        if (shouldRenderVfxCanvas()) renderSingleVfxFrame(performance.now());
+      });
+    }
+
+    bindVfxSlider('ctrlVfxVapor', 'valVfxVapor', 'vaporAmt', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxVaporWave', 'valVfxVaporWave', 'vaporWave', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxGlitch', 'valVfxGlitch', 'glitchAmt', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxGlitchSlices', 'valVfxGlitchSlices', 'glitchSlices', v => `${v} BANDS`);
+    bindVfxSlider('ctrlVfxCrtRgb', 'valVfxCrtRgb', 'crtRgb', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxCrtScan', 'valVfxCrtScan', 'crtScan', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxAsciiSize', 'valVfxAsciiSize', 'asciiSize', v => `${v} PX`);
+    bindVfxSlider('ctrlVfxEdgeGain', 'valVfxEdgeGain', 'edgeGain', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxEdgeMix', 'valVfxEdgeMix', 'edgeMix', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxTrailsFb', 'valVfxTrailsFb', 'trailsFb', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxTrailsZoom', 'valVfxTrailsZoom', 'trailsZoom', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxKaleidoSegs', 'valVfxKaleidoSegs', 'kaleidoSegs', v => `${v} FOLDS`);
+    bindVfxSlider('ctrlVfxKaleidoSpin', 'valVfxKaleidoSpin', 'kaleidoSpin', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxAcidLevels', 'valVfxAcidLevels', 'acidLevels', v => `${v} BANDS`);
+    bindVfxSlider('ctrlVfxAcidSpeed', 'valVfxAcidSpeed', 'acidSpeed', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxThermalMix', 'valVfxThermalMix', 'thermalMix', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxThermalContrast', 'valVfxThermalContrast', 'thermalContrast', v => `${Math.round(v * 100)} %`);
+    bindVfxSlider('ctrlVfxRisoSize', 'valVfxRisoSize', 'risoSize', v => `${v} PX`);
+    bindVfxSlider('ctrlVfxRisoMix', 'valVfxRisoMix', 'risoMix', v => `${Math.round(v * 100)} %`);
+
+    const asciiModeLabels = ['ORANGE', 'GREEN', 'AMBER', 'COLOR'];
+    document.getElementById('ctrlVfxAsciiMode').addEventListener('change', (e) => {
+      const idx = Number(e.target.value) || 0;
+      vfxState.asciiMode = idx;
+      document.getElementById('valVfxAsciiMode').textContent = asciiModeLabels[idx] || 'ORANGE';
+      if (shouldRenderVfxCanvas()) renderSingleVfxFrame(performance.now());
+    });
+
+    const vfxBypassMap = [
+      ['bypVfxVapor', 'vaporBypass'],
+      ['bypVfxGlitch', 'glitchBypass'],
+      ['bypVfxCrt', 'crtBypass'],
+      ['bypVfxAscii', 'asciiBypass'],
+      ['bypVfxEdge', 'edgeBypass'],
+      ['bypVfxTrails', 'trailsBypass'],
+      ['bypVfxKaleido', 'kaleidoBypass'],
+      ['bypVfxAcid', 'acidBypass'],
+      ['bypVfxThermal', 'thermalBypass'],
+      ['bypVfxRiso', 'risoBypass']
+    ];
+
+    vfxBypassMap.forEach(([btnId, key]) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        vfxState[key] = !vfxState[key];
+        btn.textContent = vfxState[key] ? 'BYPASSED' : 'ACTIVE';
+        btn.classList.toggle('bypassed', vfxState[key]);
+        // Clear ping-pong buffer when re-enabling trails so stale frames never ghost
+        if (key === 'trailsBypass' && !vfxState[key] && gl && pingFbos.length === 2) {
+          pingFbos.forEach((fbo) => {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+          });
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        syncVfxDisplayState();
+      });
+    });
+
+    // Video Deck Toolbar Controls
+    const btnVfxMaster = document.getElementById('btnVfxMaster');
+    btnVfxMaster.addEventListener('click', () => {
+      vfxState.masterOn = !vfxState.masterOn;
+      btnVfxMaster.textContent = vfxState.masterOn ? 'VIDEO_FX: ON' : 'VIDEO_FX: OFF';
+      btnVfxMaster.classList.toggle('engaged', vfxState.masterOn);
+      syncVfxDisplayState();
+    });
+
+    const btnVfxAudioSync = document.getElementById('btnVfxAudioSync');
+    btnVfxAudioSync.addEventListener('click', () => {
+      vfxState.audioSync = !vfxState.audioSync;
+      btnVfxAudioSync.textContent = vfxState.audioSync ? 'AUDIO_SYNC: ON' : 'AUDIO_SYNC: OFF';
+      btnVfxAudioSync.classList.toggle('engaged', vfxState.audioSync);
+      syncVfxDisplayState();
+    });
+
+    document.getElementById('btnVfxPlayToggle').addEventListener('click', () => {
+      if (!videoEl.src) return;
+      ensureAudioGraph();
+      if (videoEl.paused) videoEl.play();
+      else videoEl.pause();
+    });
+
+    document.getElementById('btnVfxReset').addEventListener('click', () => {
+      vfxBypassMap.forEach(([btnId, key]) => {
+        vfxState[key] = true;
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          btn.textContent = 'BYPASSED';
+          btn.classList.add('bypassed');
+        }
+      });
+      syncVfxDisplayState();
+    });
+
+    // Local Client-Side Processed Video + DSP Audio Clip Recorder (.webm)
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    const btnRecordClip = document.getElementById('btnRecordClip');
+
+    btnRecordClip.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!videoEl.src || videoEl.readyState < 2 || videoEl.videoWidth <= 0) {
+        document.getElementById('audioStatusText').textContent = 'STATUS: UPLOAD A LOCAL VIDEO FILE FIRST TO RECORD A CLIP';
+        return;
+      }
+      ensureAudioGraph();
+      vfxState.isRecording = true;
+      syncVfxDisplayState();
+
+      try {
+        const tracks = [];
+        const canvasStream = vfxCanvas.captureStream(30);
+        canvasStream.getVideoTracks().forEach((t) => tracks.push(t));
+        if (nodes.recordDest && nodes.recordDest.stream) {
+          nodes.recordDest.stream.getAudioTracks().forEach((t) => tracks.push(t));
+        }
+        const combined = new MediaStream(tracks);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+        recordedChunks = [];
+        mediaRecorder = mimeType ? new MediaRecorder(combined, { mimeType }) : new MediaRecorder(combined);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          vfxState.isRecording = false;
+          btnRecordClip.textContent = '\u25CF REC_CLIP';
+          btnRecordClip.classList.remove('recording');
+          syncVfxDisplayState();
+
+          if (recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `patchwork-dsp-${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            document.getElementById('audioStatusText').textContent = 'STATUS: SAVED PROCESSED VIDEO + DSP AUDIO CLIP (.WEBM)';
+          }
+        };
+        mediaRecorder.start(250);
+        btnRecordClip.textContent = '\u25A0 STOP_REC';
+        btnRecordClip.classList.add('recording');
+        document.getElementById('audioStatusText').textContent = 'STATUS: RECORDING PROCESSED VIDEO + 12-STAGE DSP AUDIO...';
+      } catch (err) {
+        vfxState.isRecording = false;
+        syncVfxDisplayState();
+        console.error('Clip recording error:', err);
+        document.getElementById('audioStatusText').textContent = 'STATUS: CLIP RECORDING NOT SUPPORTED IN THIS BROWSER';
+      }
+    });
   </script>
 </body>
 </html>
